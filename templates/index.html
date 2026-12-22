@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>อ่านใบเสร็จ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf0;--paper:#fff;--ink:#17242d;--mute:#566570;--line:#ccd5db;--accent:#0b5c74;--tint:#dcebf0;--ok:#1d6b45;--bad:#a83224;--badbg:#fbeae7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai","Noto Sans Thai",Loma,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:8px 14px;min-height:42px}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.link{border:0;background:none;color:var(--accent);padding:4px 6px}
+button.danger{color:var(--bad)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 24px}
+h1{font-size:22px;margin:0;margin-right:auto;font-weight:600}
+.notice{margin:0 24px 16px;padding:10px 14px;background:var(--badbg);color:var(--bad);border-radius:6px}
+main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;padding:0 24px 32px;align-items:start}
+#drop{display:block;width:100%;border:2px dashed #93a6b1;background:transparent;border-radius:8px;padding:20px 14px;text-align:center;line-height:1.5}
+#drop b{display:block;font-weight:600;color:var(--accent)}
+#drop span,.hint{color:var(--mute);font-size:14px}
+#drop.over{background:var(--tint);border-color:var(--accent)}
+#cam{width:100%;margin-top:8px}
+#list{list-style:none;margin:16px 0 0;padding:0}
+#list button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-align:left;border-color:transparent;background:transparent;padding:9px 12px}
+#list button:hover{background:#dfe5e9}
+#list button[aria-current=true]{background:var(--paper);border-color:var(--line)}
+#list .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#list .a,.num{font-variant-numeric:tabular-nums;text-align:right}
+#list .s{grid-column:1/-1;font-size:14px;color:var(--mute)}
+#list .s.bad{color:var(--bad)}
+#sum{display:flex;justify-content:space-between;border-top:1px solid #a9b7c0;margin-top:10px;padding:10px 12px;font-weight:600}
+#empty{padding:72px 24px;text-align:center;color:var(--mute)}
+#empty b{display:block;color:var(--ink);font-size:19px;font-weight:600}
+#detail{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:start}
+#preview{position:sticky;top:16px}
+#preview img{display:block;width:100%;max-height:82vh;object-fit:contain;object-position:top}
+#preview embed{width:100%;height:78vh}
+#noimg{border:1px solid var(--line);border-radius:8px;padding:32px 16px;text-align:center;color:var(--mute)}
+#slip{background:var(--paper);border-radius:8px;padding:22px 24px}
+#msg{padding:10px 14px;border-radius:6px;background:var(--badbg);color:var(--bad);margin-bottom:16px}
+#busy{padding:48px 0;text-align:center}
+.bar{height:3px;background:var(--tint);margin:16px auto 0;max-width:240px;overflow:hidden}
+.bar i{display:block;height:100%;width:40%;background:var(--accent);animation:slide 1.3s infinite ease-in-out}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+label{display:block;font-size:14px;color:var(--mute)}
+input,textarea{width:100%;border:1px solid transparent;border-bottom-color:var(--line);background:transparent;padding:6px 8px;border-radius:4px;color:var(--ink);font-size:16px}
+input:hover,input:focus,textarea{border-color:var(--line)}
+#f_merchant{font-size:20px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:12px 0 20px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:14px;font-weight:500;color:var(--mute);text-align:left;padding:4px 8px;border-bottom:1px solid var(--ink)}
+td{padding:2px 0}
+th:nth-child(2){width:68px}th:nth-child(3){width:112px}th:nth-child(4){width:42px}
+th.num{text-align:right}
+td button{padding:0;width:42px;border:0;background:none;color:var(--mute)}
+td button:hover{color:var(--bad)}
+.totals{border-top:1px solid var(--ink);margin-top:10px;padding-top:10px}
+.totals label{display:grid;grid-template-columns:1fr 140px;align-items:center;font-size:16px}
+.totals .grand{font-weight:600;color:var(--ink)}
+.totals .grand input{font-weight:600;font-size:20px}
+#check{margin:10px 0 0;font-size:15px}
+#check.ok{color:var(--ok)}#check.no{color:var(--bad)}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--accent)}
+#raw{min-height:220px;margin-top:8px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:1000px){ #detail{grid-template-columns:1fr}#preview{position:static}#preview img{max-height:320px}#preview embed{height:320px}}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr);padding:0 16px 24px}header{padding:14px 16px}h1{width:100%}.notice{margin:0 16px 14px}#slip{padding:18px 14px}#empty{padding:28px 16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>อ่านใบเสร็จ</h1>
+  <button id="xlsx" class="primary" disabled>ส่งออก Excel</button>
+</header>
+{% if not has_key %}<p class="notice">ยังไม่ได้ใส่ API key: ตั้งค่า TYPHOON_API_KEY ในไฟล์ .env แล้วรันเว็บใหม่</p>{% endif %}
+<main>
+  <section aria-label="ใบเสร็จทั้งหมด">
+    <button id="drop"><b>เลือกใบเสร็จ</b><span>หรือลากไฟล์มาวาง ได้หลายใบ<br>JPG, PNG, PDF</span></button>
+    <button id="cam">ถ่ายรูปใบเสร็จ</button>
+    <input id="file" type="file" accept="image/*,.pdf" multiple hidden>
+    <input id="camfile" type="file" accept="image/*" capture="environment" hidden>
+    <ul id="list"></ul>
+    <div id="sum" hidden><span>รวม <span id="sumN"></span> ใบ</span><span class="num" id="sumA"></span></div>
+  </section>
+  <section aria-label="รายละเอียดใบเสร็จ">
+    <div id="empty"><b>ยังไม่มีใบเสร็จที่เลือก</b>เลือกไฟล์หรือถ่ายรูป แล้วตรวจข้อมูลที่อ่านได้ตรงนี้</div>
+    <div id="detail" hidden>
+      <div id="preview"></div>
+      <div id="slip">
+        <div id="msg" role="alert" hidden></div>
+        <div id="busy" role="status" hidden><span id="busyT"></span><div class="bar"><i></i></div></div>
+        <button id="retry" class="primary" hidden>ลองอ่านใหม่</button>
+        <div id="form" hidden>
+          <label>ร้าน<input id="f_merchant" data-f="merchant"></label>
+          <div class="grid">
+            <label>วันที่<input type="date" data-f="date"><span id="dt"></span></label>
+            <label>เลขที่ใบเสร็จ<input data-f="receipt_no"></label>
+            <label>เลขผู้เสียภาษี<input data-f="tax_id" inputmode="numeric"></label>
+            <label>ชำระโดย<input data-f="payment"></label>
+          </div>
+          <table><thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา</th><th></th></tr></thead><tbody id="items"></tbody></table>
+          <button class="link" id="add">เพิ่มรายการ</button>
+          <div class="totals">
+            <label>ส่วนลด<input class="num" inputmode="decimal" data-n="discount"></label>
+            <label>ค่าบริการ<input class="num" inputmode="decimal" data-n="service_charge"></label>
+            <label>ภาษีมูลค่าเพิ่ม<input class="num" inputmode="decimal" data-n="vat"></label>
+            <label class="grand">ยอดสุทธิ<input class="num" inputmode="decimal" data-n="total"></label>
+          </div>
+          <p id="check" role="status"></p>
+          <details id="rawbox"><summary>ข้อความที่ OCR อ่านได้</summary>
+            <textarea id="raw" aria-label="ข้อความที่ OCR อ่านได้"></textarea>
+            <div class="acts"><button id="copy">คัดลอกข้อความ</button><button id="again">แยกข้อมูลใหม่จากข้อความนี้</button></div>
+          </details>
+        </div>
+        <div class="acts"><button class="link danger" id="del">ลบใบเสร็จนี้</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id), KEY='receipts-v1';
+const STATUS={wait:'รอคิว',ocr:'กำลังอ่านข้อความ…',extract:'กำลังแยกรายการ…'};
+const blank=()=>({merchant:'',tax_id:'',receipt_no:'',date_text:'',payment:'',date:'',items:[],discount:null,service_charge:null,vat:null,total:null});
+let list=[],cur=null,running=false;
+try{list=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const find=id=>list.find(r=>r.id===id);
+const money=n=>n==null?'':n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=s=>{const t=String(s).replace(/[,\s฿]/g,'');return t===''||!isFinite(t)?null:Math.round(Number(t)*100)/100};
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(list.filter(r=>r.state==='done').map(({file,url,...r})=>r)))}catch(e){}
+}
+
+/* ย่อรูปเหลือด้านยาว 1800px และแปลงเป็น JPG (ช่วยเรื่องรูปหมุนและ HEIC บนเครื่องที่เปิดได้) */
+async function prepare(f){
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))return f;
+  const url=URL.createObjectURL(f);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=el('canvas',{width:Math.round(img.naturalWidth*k),height:Math.round(img.naturalHeight*k)});
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+    if(!b)throw 0;
+    return new File([b],f.name.replace(/\.[^.]*$/,'')+'.jpg',{type:'image/jpeg'});
+  }catch(e){throw new Error('เปิดรูปนี้ไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF')}
+  finally{URL.revokeObjectURL(url)}
+}
+async function post(url,opt){
+  let r;
+  try{r=await fetch(url,{method:'POST',...opt})}catch(e){throw new Error('ติดต่อเซิร์ฟเวอร์ไม่ได้ ตรวจว่า app.py ยังรันอยู่')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'เกิดข้อผิดพลาด (รหัส '+r.status+')');
+  return j;
+}
+function addFiles(files){
+  const fresh=[...files].map(f=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:f.name,file:f,url:null,state:'wait',text:'',msg:'',...{data:blank()}}));
+  if(!fresh.length)return;
+  list.unshift(...fresh);cur=fresh[0].id;render();run();
+}
+async function run(){
+  if(running)return;running=true;
+  let r;
+  while((r=list.findLast(x=>x.state==='wait'))){
+    try{
+      r.state='ocr';r.msg='';update(r);
+      if(!r.url){r.file=await prepare(r.file);r.url=URL.createObjectURL(r.file);update(r)}
+      const fd=new FormData();fd.append('file',r.file,r.file.name);
+      const o=await post('/api/ocr',{body:fd});
+      r.text=o.text;
+      if(o.failed_pages)r.msg='อ่านไม่ได้ '+o.failed_pages+' หน้า ตรวจข้อมูลอีกครั้ง';
+      await extract(r);
+    }catch(e){r.state='error';r.msg=e.message;update(r)}
+  }
+  running=false;
+}
+async function extract(r){
+  r.state='extract';update(r);
+  try{r.data=(await post('/api/extract',{headers:{'Content-Type':'application/json'},body:JSON.stringify({text:r.text})})).receipt}
+  catch(e){r.msg=e.message}
+  r.state='done';save();update(r);
+}
+function update(r){renderList();if(r.id===cur)renderDetail()}
+function render(){renderList();renderDetail()}
+
+function renderList(){
+  $('list').replaceChildren(...list.map(r=>{
+    const d=r.data,busy=STATUS[r.state];
+    const b=el('button',{onclick:()=>{cur=r.id;render()}},
+      el('span',{className:'n',textContent:d.merchant||r.name}),
+      el('span',{className:'a',textContent:r.state==='done'?money(d.total):''}),
+      el('span',{className:'s'+(r.state==='error'||(r.state==='done'&&r.msg)?' bad':''),textContent:busy||(r.state==='error'?'อ่านไม่สำเร็จ':r.msg?'ควรตรวจข้อมูล':thaiDate(d.date)||'ไม่พบวันที่')}));
+    b.setAttribute('aria-current',r.id===cur);
+    return el('li',{},b);
+  }));
+  const done=list.filter(r=>r.state==='done');
+  $('sum').hidden=!done.length;$('sumN').textContent=done.length;
+  $('sumA').textContent=money(done.reduce((s,r)=>s+(r.data.total||0),0));
+  $('xlsx').disabled=!done.length;
+}
+function thaiDate(s){
+  const d=s&&new Date(s+'T00:00');
+  return d&&!isNaN(d)?d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'';
+}
+function renderDetail(){
+  const r=find(cur);$('empty').hidden=!!r;$('detail').hidden=!r;if(!r)return;
+  if($('preview').dataset.k!==r.id+r.url){
+    $('preview').dataset.k=r.id+r.url;
+    $('preview').replaceChildren(!r.url?el('div',{id:'noimg',textContent:r.state==='done'?'รูปไม่ถูกเก็บไว้หลังรีเฟรชหน้า':'ยังไม่มีภาพตัวอย่าง'})
+      :r.file.type==='application/pdf'?el('embed',{src:r.url,type:'application/pdf'}):el('img',{src:r.url,alt:'รูปใบเสร็จ '+r.name}));
+  }
+  $('msg').hidden=!r.msg;$('msg').textContent=r.msg;
+  $('busy').hidden=!STATUS[r.state];$('busyT').textContent=STATUS[r.state]||'';
+  $('retry').hidden=r.state!=='error';$('form').hidden=r.state!=='done';
+  $('del').hidden=r.state==='ocr'||r.state==='extract';
+  if(r.state!=='done')return;
+  document.querySelectorAll('[data-f]').forEach(i=>i.value=r.data[i.dataset.f]||'');
+  document.querySelectorAll('[data-n]').forEach(i=>i.value=money(r.data[i.dataset.n]));
+  $('dt').textContent=r.data.date_text?'บนใบเสร็จ: '+r.data.date_text:'';
+  $('raw').value=r.text;renderItems(r);
+}
+function renderItems(r){
+  $('items').replaceChildren(...r.data.items.map((it,i)=>{
+    const cell=(k,label,n)=>{
+      const e=el('input',{className:n?'num':'',value:k==='amount'?money(it[k]):it[k]??'',inputMode:n?'decimal':'text',ariaLabel:label+' รายการที่ '+(i+1)});
+      e.oninput=()=>{it[k]=n?num(e.value):e.value;changed(r)};
+      if(!n)e.title=e.value;
+      return el('td',{},e);
+    };
+    return el('tr',{},cell('name','ชื่อ'),cell('qty','จำนวน',1),cell('amount','ราคา',1),
+      el('td',{},el('button',{textContent:'✕',ariaLabel:'ลบรายการที่ '+(i+1),onclick:()=>{r.data.items.splice(i,1);renderItems(r);changed(r)}})));
+  }));
+  check(r);
+}
+/* เทียบผลรวมรายการกับยอดสุทธิ: ใบเสร็จไทยมีทั้งแบบรวม VAT ในราคาแล้วและบวก VAT เพิ่ม */
+function check(r){
+  const d=r.data,c=$('check');c.className='';c.textContent='';
+  if(d.total==null){c.className='no';c.textContent='ไม่พบยอดสุทธิ กรุณากรอก';return}
+  if(!d.items.length)return;
+  const sum=d.items.reduce((s,i)=>s+(i.amount||0),0)-(d.discount||0)+(d.service_charge||0);
+  const near=x=>Math.abs(x-d.total)<=1; /* เผื่อปัดเศษสตางค์ */
+  if(near(sum)||near(sum+(d.vat||0))){c.className='ok';c.textContent='ผลรวมรายการตรงกับยอดสุทธิ'}
+  else{c.className='no';c.textContent='ผลรวมรายการได้ '+money(sum)+' ไม่ตรงกับยอดสุทธิ ตรวจรายการอีกครั้ง'}
+}
+function changed(r){check(r);renderList();save()}
+
+document.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{const r=find(cur);r.data[i.dataset.f]=i.value;changed(r)});
+document.querySelectorAll('[data-n]').forEach(i=>i.oninput=()=>{const r=find(cur);r.data[i.dataset.n]=num(i.value);changed(r)});
+$('raw').oninput=()=>{find(cur).text=$('raw').value;save()};
+$('add').onclick=()=>{const r=find(cur);r.data.items.push({name:'',qty:1,amount:null});renderItems(r);changed(r);$('items').lastChild.querySelector('input').focus()};
+$('again').onclick=()=>{const r=find(cur);if(!r.text.trim())return;r.msg='';extract(r)};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('raw').value)}catch(e){$('raw').select();document.execCommand('copy')}
+  $('copy').textContent='คัดลอกแล้ว';setTimeout(()=>$('copy').textContent='คัดลอกข้อความ',1500);
+};
+$('retry').onclick=()=>{const r=find(cur);r.state='wait';r.msg='';render();run()};
+$('del').onclick=()=>{
+  const r=find(cur);if(!confirm('ลบใบเสร็จ "'+(r.data.merchant||r.name)+'" ใช่ไหม'))return;
+  if(r.url)URL.revokeObjectURL(r.url);
+  list=list.filter(x=>x!==r);cur=list[0]?.id||null;save();render();
+};
+$('drop').onclick=()=>$('file').click();$('cam').onclick=()=>$('camfile').click();
+['file','camfile'].forEach(k=>$(k).onchange=e=>{addFiles(e.target.files);e.target.value=''});
+addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');addFiles(e.dataTransfer.files)});
+
+$('xlsx').onclick=async()=>{
+  const b=$('xlsx');b.disabled=true;b.textContent='กำลังสร้างไฟล์…';
+  try{
+    const receipts=list.filter(r=>r.state==='done').map(r=>({...r.data,id:r.id}));
+    const r=await fetch('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({receipts})});
+    if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error);
+    const a=el('a',{href:URL.createObjectURL(await r.blob()),download:'receipts-'+new Date().toLocaleDateString('sv')+'.xlsx'});
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }catch(e){alert('สร้างไฟล์ Excel ไม่สำเร็จ ตรวจว่า app.py ยังรันอยู่ แล้วลองใหม่')}
+  b.textContent='ส่งออก Excel';renderList();
+};
+cur=list[0]?.id||null;render();
+</script>
+</body>
+</html>
